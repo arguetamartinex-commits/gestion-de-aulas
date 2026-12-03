@@ -89,6 +89,33 @@ Para abrirlo desde un teléfono conectado al mismo Wi-Fi que la computadora:
 
 Limitación: los navegadores móviles solo permiten la cámara en conexiones HTTPS, por lo que el escaneo de QR no funcionará con esa dirección. El inicio de sesión con usuario y contraseña funciona normal, ya que el QR es opcional.
 
+## Publicar en línea (link temporal)
+
+Para un link fijo que funcione con la PC apagada, sigue `docs/DESPLIEGUE_24_7.md` (Render + TiDB Cloud, ambos gratis).
+
+Con un túnel de Cloudflare el sistema queda accesible desde cualquier lugar con un link HTTPS, sin abrir puertos en el router. La computadora debe permanecer encendida y con internet.
+
+1. Instalar cloudflared (solo la primera vez):
+   ```
+   winget install Cloudflare.cloudflared
+   ```
+2. Iniciar el sistema y el túnel:
+   ```
+   powershell -ExecutionPolicy Bypass -File scripts\iniciar_en_linea.ps1
+   ```
+3. La terminal muestra el link, por ejemplo `https://algo-random.trycloudflare.com`. Compártelo; el inicio de sesión sigue siendo obligatorio.
+4. Para dejar de publicarlo:
+   ```
+   powershell -ExecutionPolicy Bypass -File scripts\detener_en_linea.ps1
+   ```
+
+Detalles:
+
+- El link cambia cada vez que se reinicia el túnel y deja de funcionar al apagar la PC.
+- Como el link es HTTPS, el escaneo de QR con la cámara del celular sí funciona.
+- El túnel gratuito es para pruebas o demostraciones. Para un link fijo 24/7 se necesita un túnel con nombre (cuenta de Cloudflare y un dominio) o un hosting como PythonAnywhere o Render con una base MySQL en la nube.
+- Cualquier persona con el link llega a la pantalla de inicio de sesión. Antes de compartirlo cambia las contraseñas de prueba (`admin`/`admin123`).
+
 ## Uso del mapa con horarios
 
 1. Inicia sesión como estudiante o docente.

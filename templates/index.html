@@ -58,7 +58,6 @@
           <form id="studentForm">
             <input type="text" id="studentUsername" maxlength="100" placeholder="Usuario" aria-label="Usuario del estudiante" required>
             <input type="password" id="studentPassword" maxlength="255" placeholder="Contraseña" aria-label="Contraseña" required>
-            <input type="text" id="studentQr" maxlength="255" placeholder="Código QR (opcional)" aria-label="Código QR">
             <button type="submit" class="btn btn-primario">Crear estudiante</button>
             <p id="studentMsg" class="mensaje" role="status"></p>
           </form>
@@ -99,7 +98,7 @@
     const msg = $('studentMsg'); msg.className = 'mensaje'; msg.textContent = 'Creando usuario...';
     try {
       const r = await fetch('/admin/estudiantes', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: $('studentUsername').value, password: $('studentPassword').value, qr_payload: $('studentQr').value }) });
+        body: JSON.stringify({ username: $('studentUsername').value, password: $('studentPassword').value }) });
       const result = await r.json();
       setMsg(msg, result.message, result.success);
       if (result.success) $('studentForm').reset();
