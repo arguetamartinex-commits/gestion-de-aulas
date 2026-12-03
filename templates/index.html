@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Gestión de Aulas | Iniciar sesión</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 </head>
 <body>
 <div class="login-pagina">
@@ -32,9 +31,6 @@
             <input type="text" id="username" autocomplete="username" required></div>
           <div class="campo"><label for="password">Contraseña</label>
             <input type="password" id="password" autocomplete="current-password" required></div>
-          <button type="button" class="btn btn-secundario btn-bloque" id="startScanBtn">Escanear código QR (opcional)</button>
-          <div id="reader"></div>
-          <div id="qrStatus" class="qr-estado">Código QR no escaneado</div>
           <button type="submit" class="btn btn-primario btn-bloque">Ingresar</button>
         </form>
         <p id="msg" class="mensaje" role="status"></p>
@@ -74,29 +70,15 @@
 </div>
 
 <script>
-  let scannedQrData = null, scanner = null;
   const $ = id => document.getElementById(id);
   const setMsg = (el, text, ok) => { el.textContent = text; el.className = 'mensaje ' + (ok ? 'ok' : 'error'); };
-
-  $('startScanBtn').addEventListener('click', () => {
-    $('reader').style.display = 'block';
-    if (!scanner) scanner = new Html5Qrcode('reader');
-    scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 220 } },
-      text => {
-        scannedQrData = text;
-        $('qrStatus').className = 'qr-estado ok';
-        $('qrStatus').textContent = 'Código QR escaneado correctamente';
-        scanner.stop(); $('reader').style.display = 'none';
-      }, () => {}
-    ).catch(err => alert('No se pudo acceder a la cámara: ' + err));
-  });
 
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const msg = $('msg'); msg.className = 'mensaje'; msg.textContent = 'Verificando...';
     try {
       const r = await fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: $('username').value, password: $('password').value, scanned_qr: scannedQrData }) });
+        body: JSON.stringify({ username: $('username').value, password: $('password').value }) });
       const result = await r.json();
       setMsg(msg, result.message, result.success);
       if (result.success) showDashboard(result.is_admin, result.user_type, $('username').value);
